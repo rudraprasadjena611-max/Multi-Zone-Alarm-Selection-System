@@ -87,16 +87,17 @@ The system uses the following Boolean expressions:
 **LED Control Logic**
 
 ```verilog
-assign led1 = alarm_in & switch1 & switch2;
-assign led2 = alarm_in & switch1 & ~switch2;
-assign led3 = alarm_in & ~switch1 & switch2;
-assign led4 = alarm_in & ~switch1 & ~switch2;
+assign led1 = ~alarm_in & switch1 & switch2;
+assign led2 = ~alarm_in & switch1 & ~switch2;
+assign led3 = ~alarm_in & ~switch1 & switch2;
+assign led4 = ~alarm_in &~switch1 & ~switch2;
+
 ```
 
 **Buzzer Control Logic**
 
 ```verilog
-assign buzzer = led2 | led3 | led4;
+assign buzzer =led1| led2 | led3 | led4;
 ```
 
 **Output Enable Logic**
