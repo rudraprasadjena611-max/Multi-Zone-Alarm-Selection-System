@@ -70,11 +70,11 @@ Let `A = alarm_in`, `S1 = switch1`, and `S2 = switch2`.
 
 | Output | Boolean expression | Zone selection |
 |---|---|---|
-| `led1` | `A · S1 · S2` | Zone 1 (`S1S2 = 11`) |
-| `led2` | `A · S1 · S2'` | Zone 2 (`S1S2 = 10`) |
-| `led3` | `A · S1' · S2` | Zone 3 (`S1S2 = 01`) |
-| `led4` | `A · S1' · S2'` | Zone 4 (`S1S2 = 00`) |
-| `buzzer` | `led2 + led3 + led4` | Audible alert for Zones 2–4 |
+| `led1` | `A · S1 · S2` | Zone 1 (`S1S2 = 00`) |
+| `led2` | `A · S1 · S2'` | Zone 2 (`S1S2 = 01`) |
+| `led3` | `A · S1' · S2` | Zone 3 (`S1S2 = 10`) |
+| `led4` | `A · S1' · S2'` | Zone 4 (`S1S2 = 11`) |
+| `buzzer` | `led1 + led2 + led3 + led4` | Audible alert for Zones 2–4 |
 
 The five output-enable signals (`led1_en` to `led4_en`, and `buzzer_en`) are held at logic HIGH.
 
@@ -83,10 +83,10 @@ The five output-enable signals (`led1_en` to `led4_en`, and `buzzer_en`) are hel
 | Alarm (`A`) | Switch 1 (`S1`) | Switch 2 (`S2`) | Selected zone | LED output | Buzzer |
 |:---:|:---:|:---:|---|---|:---:|
 | 0 | X | X | None | All OFF | OFF |
-| 1 | 0 | 0 | Zone 4 | `led4` | ON |
-| 1 | 0 | 1 | Zone 3 | `led3` | ON |
-| 1 | 1 | 0 | Zone 2 | `led2` | ON |
-| 1 | 1 | 1 | Zone 1 | `led1` | OFF |
+| 1 | 1 | 1 | Zone 4 | `led4` | ON |
+| 1 | 1 | 0 | Zone 3 | `led3` | ON |
+| 1 | 0 | 1 | Zone 2 | `led2` | ON |
+| 1 | 0 | 0 | Zone 1 | `led1` | ON |
 
 `X` represents a don't-care condition when the alarm input is LOW.
 
@@ -95,12 +95,12 @@ The five output-enable signals (`led1_en` to `led4_en`, and `buzzer_en`) are hel
 The main RTL file is [`main.v`](Multi_Zone_Alarm_Selection_System/src/main.v).
 
 ```verilog
-assign led1 =  alarm_in &  switch1 &  switch2;
-assign led2 =  alarm_in &  switch1 & ~switch2;
-assign led3 =  alarm_in & ~switch1 &  switch2;
-assign led4 =  alarm_in & ~switch1 & ~switch2;
+assign led1 =  ~alarm_in &  switch1 &  switch2;
+assign led2 =  ~alarm_in &  switch1 & ~switch2;
+assign led3 =  ~alarm_in & ~switch1 &  switch2;
+assign led4 =  ~alarm_in & ~switch1 & ~switch2;
 
-assign buzzer = led2 | led3 | led4;
+assign buzzer = led1 | led2 | led3 | led4;
 ```
 
 ## Architecture
