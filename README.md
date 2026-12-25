@@ -51,11 +51,11 @@ Each zone is represented by an individual LED. An audible buzzer is activated fo
 
 | Resource | Description |
 |---|---|
-| [Verilog RTL source](src/alarm_system.v) | Main `alarm_system` module |
-| [Verilog testbench](testbench/alarm_system_tb.v) | Test stimulus and output checks |
-| [GPIO pin assignment document](docs/pin_assignment.md) | Signal-to-GPIO mapping transcribed from the supplied I/O Planner screenshots |
-| [Gate-level logic diagram](images/architecture/gate_level_logic_diagram.webp) | Combinational logic architecture |
-| [Simulation waveform](images/verification/simulation_waveform.webp) | Supplied functional simulation waveform |
+| [Verilog RTL source](Multi_Zone_Alarm_Selection_System/src/main.v) | Main `alarm_system` module |
+| [Verilog testbench](Multi_Zone_Alarm_Selection_System/testbench/multizone_alarm_selection_system_tb.v) | Test stimulus and output checks |
+| [GPIO pin assignment CSV](Multi_Zone_Alarm_Selection_System/docs/pin_aasignments.csv) | Signal-to-GPIO mapping transcribed from the supplied I/O Planner screenshots |
+| [Gate-level logic diagram](Multi_Zone_Alarm_Selection_System/images/gate_level_logic_diagram.png) | Combinational logic architecture |
+| [Simulation waveform](Multi_Zone_Alarm_Selection_System/images/simulation_waveform.png) | Supplied functional simulation waveform |
 | [Hardware demonstration photos](images/hardware_setup/) | Prototype photographs for the four zone states |
 
 > **Implementation note:** The RTL included in this repository expresses the intended truth table described below. Verify the design against the final I/O Planner configuration and run the testbench in your simulator before using or reporting the implementation as verified.
@@ -92,7 +92,7 @@ The five output-enable signals (`led1_en` to `led4_en`, and `buzzer_en`) are hel
 
 ### RTL implementation
 
-The main RTL file is [`src/alarm_system.v`](src/alarm_system.v).
+The main RTL file is [`main.v`](Multi_Zone_Alarm_Selection_System/src/main.v).
 
 ```verilog
 assign led1 =  alarm_in &  switch1 &  switch2;
@@ -110,7 +110,7 @@ The system follows an input-decode-output architecture:
 **Alarm and selection switches → combinational zone decoder → LED indicators and buzzer**
 
 <p align="center">
-  <img src="images/architecture/gate_level_logic_diagram.webp" alt="Gate-level combinational logic diagram" width="96%">
+  <img src="Multi_Zone_Alarm_Selection_System/images/gate_level_logic_diagram.png" alt="Gate-level combinational logic diagram" width="96%">
   <br><em>Gate-level combinational logic of the Multi-Zone Alarm Selection System.</em>
 </p>
 
@@ -144,7 +144,7 @@ The table below is transcribed from the I/O Planner screenshots supplied with th
 | `led4` | `GPIO18_OUT` | 9 | Output |
 | `buzzer` | `GPIO7_OUT` | 20 | Output |
 
-For the complete mapping and signal notes, see [`docs/pin_assignment.md`](docs/pin_assignment.md).
+For the complete mapping and signal notes, see [`Multi_Zone_Alarm_Selection_System/docs/pin_aasignments.csv`](Multi_Zone_Alarm_Selection_System/docs/pin_aasignments.csv).
 
 ### Hardware prototype
 
@@ -152,19 +152,19 @@ The following photographs document the supplied breadboard prototype and zone-se
 
 | Alarm / switch condition | Prototype photograph |
 |---|---|
-| Alarm OFF · S1 OFF · S2 OFF | ![Alarm disabled](images/hardware_setup/alarm_in_OFF_sw1_OFF_sw2_OFF.webp) |
-| Alarm ON · S1 OFF · S2 OFF · Zone 4 | ![Zone 4 selected](images/hardware_setup/alarm_in_ON_sw1_OFF_sw2_OFF.webp) |
-| Alarm ON · S1 OFF · S2 ON · Zone 3 | ![Zone 3 selected](images/hardware_setup/alarm_in_ON_sw1_OFF_sw2_ON.webp) |
-| Alarm ON · S1 ON · S2 OFF · Zone 2 | ![Zone 2 selected](images/hardware_setup/alarm_in_ON_sw1_ON_sw2_OFF.webp) |
-| Alarm ON · S1 ON · S2 ON · Zone 1 | ![Zone 1 selected](images/hardware_setup/alarm_in_ON_sw1_ON_sw2_ON.webp) |
+| Alarm OFF · S1 OFF · S2 OFF | ![Alarm disabled](Multi_Zone_Alarm_Selection_System/images/hardware_setup/alarm_in_OFF_sw1_OFF_sw2_OFF.png) |
+| Alarm ON · S1 OFF · S2 OFF · Zone 4 | ![Zone 4 selected](Multi_Zone_Alarm_Selection_System/images/hardware_setup/alarm_in_ON_sw1_OFF_sw2_OFF.png) |
+| Alarm ON · S1 OFF · S2 ON · Zone 3 | ![Zone 3 selected](Multi_Zone_Alarm_Selection_System/images/hardware_setup/alarm_in_ON_sw1_OFF_sw2_ON.png) |
+| Alarm ON · S1 ON · S2 OFF · Zone 2 | ![Zone 2 selected](Multi_Zone_Alarm_Selection_System/images/hardware_setup/alarm_in_ON_sw1_ON_sw2_OFF.png) |
+| Alarm ON · S1 ON · S2 ON · Zone 1 | ![Zone 1 selected](Multi_Zone_Alarm_Selection_System/images/hardware_setup/alarm_in_ON_sw1_ON_sw2_ON.png) |
 
-Additional component references: [LED output](images/hardware_setup/led_output.webp) · [Selection switches](images/hardware_setup/selection_switch.png) · [Alarm input reference](docs/pin_assignment/alarm_in_signal.png) · [Buzzer reference](docs/pin_assignment/buzzer_signal.png).
+Additional component references: [LED output](Multi_Zone_Alarm_Selection_System/images/pin_assignment/led_output.png) · [Selection switches](Multi_Zone_Alarm_Selection_System/images/pin_assignment/selection_switch.png) · [Alarm input reference](Multi_Zone_Alarm_Selection_System/images/pin_assignment/alarm_in.png) · [Buzzer reference](Multi_Zone_Alarm_Selection_System/images/pin_assignment/buzzer.png).
 
 ## Verification
 
 ### Test scenarios
 
-The testbench at [`testbench/alarm_system_tb.v`](testbench/alarm_system_tb.v) applies the alarm-disabled state and each of the four zone-selection combinations.
+The testbench at [`multizone_alarm_selection_system_tb.v`](Multi_Zone_Alarm_Selection_System/testbench/multizone_alarm_selection_system_tb.v) applies the alarm-disabled state and each of the four zone-selection combinations.
 
 | Test case | Alarm | S1 | S2 | Expected LED output | Expected buzzer |
 |:---:|:---:|:---:|:---:|---|:---:|
@@ -178,7 +178,7 @@ The testbench at [`testbench/alarm_system_tb.v`](testbench/alarm_system_tb.v) ap
 ### Simulation waveform
 
 <p align="center">
-  <img src="images/verification/simulation_waveform.webp" alt="Functional simulation waveform" width="100%">
+  <img src="Multi_Zone_Alarm_Selection_System/images/simulation_waveform.png" alt="Functional simulation waveform" width="100%">
   <br><em>Functional simulation waveform supplied with the project material.</em>
 </p>
 
@@ -190,19 +190,16 @@ The waveform is included as project evidence/reference. Re-run the supplied test
 
 ```text
 Multi-Zone-Alarm-Selection-System/
-├── src/
-│   └── alarm_system.v
-├── testbench/
-│   └── alarm_system_tb.v
-├── docs/
-│   ├── pin_assignment.md
-│   └── pin_assignment/
-├── images/
-│   ├── architecture/
-│   ├── hardware_setup/
-│   └── verification/
 ├── README.md
-└── .gitignore
+└── Multi_Zone_Alarm_Selection_System/
+    ├── src/main.v
+    ├── testbench/multizone_alarm_selection_system_tb.v
+    ├── docs/pin_aasignments.csv
+    └── images/
+        ├── gate_level_logic_diagram.png
+        ├── simulation_waveform.png
+        ├── hardware_setup/
+        └── pin_assignment/
 ```
 
 ### 1. Clone the repository
@@ -215,7 +212,7 @@ cd Multi-Zone-Alarm-Selection-System
 ### 2. Run the testbench with Icarus Verilog
 
 ```bash
-iverilog -g2012 -o alarm_sim src/alarm_system.v testbench/alarm_system_tb.v
+iverilog -g2012 -o alarm_sim Multi_Zone_Alarm_Selection_System/src/main.v Multi_Zone_Alarm_Selection_System/testbench/multizone_alarm_selection_system_tb.v
 vvp alarm_sim
 ```
 
@@ -223,7 +220,7 @@ vvp alarm_sim
 
 1. Open the project in the Renesas Go Configure Software Hub / ForgeFPGA environment.
 2. Select the appropriate Vicharak Shrike Lite target.
-3. Add `src/alarm_system.v` as the RTL source.
+3. Add `Multi_Zone_Alarm_Selection_System/src/main.v` as the RTL source.
 4. Apply the verified GPIO assignments using the I/O Planner.
 5. Run synthesis and review the tool reports.
 6. Generate the FPGA programming bitstream.
@@ -236,11 +233,11 @@ Use these repository links to open the project files directly:
 
 | Document / asset | Open |
 |---|---|
-| Main Verilog source | [alarm_system.v](src/alarm_system.v) |
-| Verilog testbench | [alarm_system_tb.v](testbench/alarm_system_tb.v) |
-| GPIO pin assignment notes | [pin_assignment.md](docs/pin_assignment.md) |
-| Gate-level logic diagram | [gate_level_logic_diagram.webp](images/architecture/gate_level_logic_diagram.webp) |
-| Functional simulation waveform | [simulation_waveform.webp](images/verification/simulation_waveform.webp) |
+| Main Verilog source | [alarm_system.v](Multi_Zone_Alarm_Selection_System/src/main.v) |
+| Verilog testbench | [alarm_system_tb.v](Multi_Zone_Alarm_Selection_System/testbench/multizone_alarm_selection_system_tb.v) |
+| GPIO pin assignment CSV | [pin_assignment.md](Multi_Zone_Alarm_Selection_System/docs/pin_aasignments.csv) |
+| Gate-level logic diagram | [gate_level_logic_diagram.webp](Multi_Zone_Alarm_Selection_System/images/gate_level_logic_diagram.png) |
+| Functional simulation waveform | [simulation_waveform.webp](Multi_Zone_Alarm_Selection_System/images/simulation_waveform.png) |
 | Hardware prototype – all states | [Open hardware photographs](images/hardware_setup/) |
 
 ## Contributors
