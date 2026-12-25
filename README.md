@@ -1,271 +1,275 @@
+<div align="center">
 
 # Multi-Zone Alarm Selection System
 
-### FPGA-Based Digital Alarm Monitoring and Zone Selection Using Verilog HDL
+---
 
-<p align="center">
-  <strong>Course:</strong> CSE 2596 – FPGA Programming for IoT
-  <br>
-  <strong>Platform:</strong> Vicharak Shrike Lite FPGA
-  <br>
-  <strong>HDL:</strong> Verilog
-</p>
+### Four-Zone Digital Alarm Monitoring System implemented in Verilog HDL on the Vicharak Shrike Lite FPGA
+
+![HDL](https://img.shields.io/badge/HDL-Verilog-245b8f?style=flat-square)
+![Board](https://img.shields.io/badge/Board-Vicharak%20Shrike%20Lite-2e8b57?style=flat-square)
+![FPGA](https://img.shields.io/badge/FPGA-Renesas%20ForgeFPGA-245b8f?style=flat-square)
+![Toolchain](https://img.shields.io/badge/Toolchain-Go%20Configure%20Software%20Hub-536878?style=flat-square)
+![Design](https://img.shields.io/badge/Design-Combinational%20Logic-8a5ab5?style=flat-square)
+![Verification](https://img.shields.io/badge/Verification-Testbench%20Included-orange?style=flat-square)
+
+<br>
+
+[Overview](#overview) &nbsp; • &nbsp;
+[Logic Design](#logic-design) &nbsp; • &nbsp;
+[Architecture](#architecture) &nbsp; • &nbsp;
+[Hardware & Pinout](#hardware--pinout) &nbsp; • &nbsp;
+[Verification](#verification) &nbsp; • &nbsp;
+[Getting Started](#getting-started) &nbsp; • &nbsp;
+[Project Documents](#project-documents) &nbsp; • &nbsp;
+[Contributors](#contributors)
+
+</div>
 
 ---
 
-## 1. Project Overview
+## Overview
 
-The **Multi-Zone Alarm Selection System** is an FPGA-based digital logic project designed to provide zone-specific alarm indication using a 1:4 demultiplexer-based selection mechanism.
+The **Multi-Zone Alarm Selection System** is a Verilog-based digital alarm controller designed to identify and indicate alarm conditions across four zones. Two selection switches determine the active zone, while a dedicated alarm input enables or disables the system.
 
-The system monitors four independent zones through a combination of one alarm input and two selection switches. Based on the switch configuration, the system activates the corresponding LED indicator when an alarm condition is detected.
+Each zone is represented by an individual LED. An audible buzzer is activated for **Zones 2, 3 and 4**, while **Zone 1 is configured as a silent zone**. The design uses combinational logic and is targeted for implementation on the **Vicharak Shrike Lite FPGA development board**.
 
-An additional buzzer provides an audible alert for Zones 2, 3, and 4, while Zone 1 operates without an audible alert.
-
-The design is developed using **Verilog Hardware Description Language (HDL)** and implemented on the **Vicharak Shrike Lite FPGA development board**.
-
-## 2. Project Objectives
-
-- Design a four-zone alarm selection system using digital logic.
-- Implement 1:4 demultiplexer functionality using Verilog HDL.
-- Use two selection switches to identify one of four zones.
-- Activate the corresponding LED based on the selected zone and alarm input.
-- Implement zone-dependent buzzer control.
-- Demonstrate FPGA-based hardware implementation and digital logic verification.
-
-## 3. System Architecture
-
-The system consists of three input signals and five primary output indicators.
-
-### Input Signals
-
-| Signal | Description |
+| Metric | Value |
 |---|---|
-| `alarm_in` | Enables or disables the alarm system |
-| `switch1` | First zone selection input |
-| `switch2` | Second zone selection input |
+| Project title | Multi-Zone Alarm Selection System |
+| Course | CSE 2596 – FPGA Programming for IoT |
+| Target platform | Vicharak Shrike Lite FPGA |
+| Hardware description language | Verilog HDL |
+| Design type | Combinational digital logic |
+| Zone selection | Two-bit, 1-of-4 decoding |
+| Inputs | 3 (`alarm_in`, `switch1`, `switch2`) |
+| Outputs | 4 LEDs and 1 buzzer |
+| Output-enable signals | 5 |
+| FPGA development environment | Renesas Go Configure Software Hub / ForgeFPGA |
 
-### Output Signals
+### Quick links
 
-| Signal | Description |
+| Resource | Description |
 |---|---|
-| `led1` | Zone 1 indicator |
-| `led2` | Zone 2 indicator |
-| `led3` | Zone 3 indicator |
-| `led4` | Zone 4 indicator |
-| `buzzer` | Audible alarm output |
+| [Verilog RTL source](src/alarm_system.v) | Main `alarm_system` module |
+| [Verilog testbench](testbench/alarm_system_tb.v) | Test stimulus and output checks |
+| [GPIO pin assignment document](docs/pin_assignment.md) | Signal-to-GPIO mapping transcribed from the supplied I/O Planner screenshots |
+| [Gate-level logic diagram](images/architecture/gate_level_logic_diagram.webp) | Combinational logic architecture |
+| [Simulation waveform](images/verification/simulation_waveform.webp) | Supplied functional simulation waveform |
+| [Hardware demonstration photos](images/hardware_setup/) | Prototype photographs for the four zone states |
 
-The design also includes individual output-enable signals for all LEDs and the buzzer.
+> **Implementation note:** The RTL included in this repository expresses the intended truth table described below. Verify the design against the final I/O Planner configuration and run the testbench in your simulator before using or reporting the implementation as verified.
 
-## 4. Functional Description
+## Logic Design
 
-The two selection switches determine the active zone. The alarm input controls whether the selected zone is activated.
+The alarm input `A` enables the zone decoder. The selection inputs `S1` and `S2` choose one of four zone outputs.
 
-### Zone Selection Table
+### Boolean expressions
 
-| Alarm | Switch 1 | Switch 2 | Selected Zone | LED | Buzzer |
-|:---:|:---:|:---:|:---:|:---:|:---:|
+Let `A = alarm_in`, `S1 = switch1`, and `S2 = switch2`.
+
+| Output | Boolean expression | Zone selection |
+|---|---|---|
+| `led1` | `A · S1 · S2` | Zone 1 (`S1S2 = 11`) |
+| `led2` | `A · S1 · S2'` | Zone 2 (`S1S2 = 10`) |
+| `led3` | `A · S1' · S2` | Zone 3 (`S1S2 = 01`) |
+| `led4` | `A · S1' · S2'` | Zone 4 (`S1S2 = 00`) |
+| `buzzer` | `led2 + led3 + led4` | Audible alert for Zones 2–4 |
+
+The five output-enable signals (`led1_en` to `led4_en`, and `buzzer_en`) are held at logic HIGH.
+
+### Truth table
+
+| Alarm (`A`) | Switch 1 (`S1`) | Switch 2 (`S2`) | Selected zone | LED output | Buzzer |
+|:---:|:---:|:---:|---|---|:---:|
 | 0 | X | X | None | All OFF | OFF |
-| 1 | 0 | 0 | Zone 4 | LED 4 | ON |
-| 1 | 0 | 1 | Zone 3 | LED 3 | ON |
-| 1 | 1 | 0 | Zone 2 | LED 2 | ON |
-| 1 | 1 | 1 | Zone 1 | LED 1 | OFF |
+| 1 | 0 | 0 | Zone 4 | `led4` | ON |
+| 1 | 0 | 1 | Zone 3 | `led3` | ON |
+| 1 | 1 | 0 | Zone 2 | `led2` | ON |
+| 1 | 1 | 1 | Zone 1 | `led1` | OFF |
 
-*X represents a don't-care condition.*
+`X` represents a don't-care condition when the alarm input is LOW.
 
-### Operating Principle
+### RTL implementation
 
-1. The system receives the alarm signal through `alarm_in`.
-2. The two selection switches determine the required zone.
-3. The corresponding LED is activated when the alarm input is HIGH.
-4. The buzzer is activated for Zones 2, 3, and 4.
-5. When the alarm input is LOW, all zone indicators and the buzzer remain OFF.
-
-## 5. Boolean Logic Design
-
-The system uses the following Boolean expressions:
-
-**LED Control Logic**
+The main RTL file is [`src/alarm_system.v`](src/alarm_system.v).
 
 ```verilog
-assign led1 = ~alarm_in & switch1 & switch2;
-assign led2 = ~alarm_in & switch1 & ~switch2;
-assign led3 = ~alarm_in & ~switch1 & switch2;
-assign led4 = ~alarm_in &~switch1 & ~switch2;
+assign led1 =  alarm_in &  switch1 &  switch2;
+assign led2 =  alarm_in &  switch1 & ~switch2;
+assign led3 =  alarm_in & ~switch1 &  switch2;
+assign led4 =  alarm_in & ~switch1 & ~switch2;
 
+assign buzzer = led2 | led3 | led4;
 ```
 
-**Buzzer Control Logic**
+## Architecture
 
-```verilog
-assign buzzer =led1| led2 | led3 | led4;
-```
+The system follows an input-decode-output architecture:
 
-**Output Enable Logic**
+**Alarm and selection switches → combinational zone decoder → LED indicators and buzzer**
 
-All output-enable signals are maintained at logic HIGH.
+<p align="center">
+  <img src="images/architecture/gate_level_logic_diagram.webp" alt="Gate-level combinational logic diagram" width="96%">
+  <br><em>Gate-level combinational logic of the Multi-Zone Alarm Selection System.</em>
+</p>
 
-```verilog
-assign led1_en = 1'b1;
-assign led2_en = 1'b1;
-assign led3_en = 1'b1;
-assign led4_en = 1'b1;
-assign buzzer_en = 1'b1;
-```
+## Hardware & Pinout
 
-## 6. Hardware Requirements
+### Hardware requirements
 
-| Component | Quantity |
-|---|---:|
-| Vicharak Shrike Lite FPGA Board | 1 |
-| Push Buttons | 3 |
-| LEDs | 4 |
-| Buzzer | 1 |
-| 270Ω Resistors | 4 |
-| 10KΩ Resistors | 3 |
-| Breadboard | 1 |
-| Jumper Wires | As required |
+| Component | Quantity | Function |
+|---|:---:|---|
+| Vicharak Shrike Lite FPGA board | 1 | FPGA implementation platform |
+| Push buttons / switches | 3 | Alarm and zone-selection inputs |
+| LEDs | 4 | Visual zone indication |
+| Buzzer | 1 | Audible alert |
+| 270 Ω resistors | 4 | LED current limiting |
+| 10 kΩ resistors | 3 | Input biasing, as required by the circuit |
+| Breadboard | 1 | Circuit prototyping |
+| Jumper wires | As required | Electrical connections |
 
-## 7. Software and Development Tools
+### GPIO pin assignment
 
-| Software / Tool | Purpose |
+The table below is transcribed from the I/O Planner screenshots supplied with the project. Check the final exported pin configuration before programming or rewiring the board.
+
+| Signal | I/O Planner entry | Package pin | Direction |
+|---|---|:---:|---|
+| `alarm_in` | `GPIO14_IN` | 5 | Input |
+| `switch1` | `GPIO13_IN` | 4 | Input |
+| `switch2` | `GPIO15_IN` | 6 | Input |
+| `led1` | `GPIO0_OUT` | 13 | Output |
+| `led2` | `GPIO1_OUT` | 14 | Output |
+| `led3` | `GPIO17_OUT` | 8 | Output |
+| `led4` | `GPIO18_OUT` | 9 | Output |
+| `buzzer` | `GPIO7_OUT` | 20 | Output |
+
+For the complete mapping and signal notes, see [`docs/pin_assignment.md`](docs/pin_assignment.md).
+
+### Hardware prototype
+
+The following photographs document the supplied breadboard prototype and zone-selection states.
+
+| Alarm / switch condition | Prototype photograph |
 |---|---|
-| Verilog HDL | RTL design development |
-| Renesas Go Configure Software Hub | FPGA development environment |
-| ForgeFPGA | Synthesis and bitstream generation |
-| I/O Planner | FPGA pin configuration |
-| Thonny IDE | Hardware interaction |
-| Shrike MicroPython Library | Board-level interfacing |
-| Windows 11 | Development environment |
+| Alarm OFF · S1 OFF · S2 OFF | ![Alarm disabled](images/hardware_setup/alarm_in_OFF_sw1_OFF_sw2_OFF.webp) |
+| Alarm ON · S1 OFF · S2 OFF · Zone 4 | ![Zone 4 selected](images/hardware_setup/alarm_in_ON_sw1_OFF_sw2_OFF.webp) |
+| Alarm ON · S1 OFF · S2 ON · Zone 3 | ![Zone 3 selected](images/hardware_setup/alarm_in_ON_sw1_OFF_sw2_ON.webp) |
+| Alarm ON · S1 ON · S2 OFF · Zone 2 | ![Zone 2 selected](images/hardware_setup/alarm_in_ON_sw1_ON_sw2_OFF.webp) |
+| Alarm ON · S1 ON · S2 ON · Zone 1 | ![Zone 1 selected](images/hardware_setup/alarm_in_ON_sw1_ON_sw2_ON.webp) |
 
-## 8. FPGA Pin Configuration
+Additional component references: [LED output](images/hardware_setup/led_output.webp) · [Selection switches](images/hardware_setup/selection_switch.png) · [Alarm input reference](docs/pin_assignment/alarm_in_signal.png) · [Buzzer reference](docs/pin_assignment/buzzer_signal.png).
 
-The following pin assignments are the project's intended signal mapping and should be verified against the final I/O Planner configuration.
+## Verification
 
-| Signal | FPGA GPIO |
-|---|---|
-| `alarm_in` | GPIO17_IN |
-| `switch1` | GPIO0_IN |
-| `switch2` | GPIO1_IN |
-| `led1` | GPIO18_OUT |
-| `led2` | GPIO11_OUT |
-| `led3` | GPIO13_OUT |
-| `led4` | GPIO15_OUT |
-| `buzzer` | GPIO7_OUT |
+### Test scenarios
 
-## 9. Repository Structure
+The testbench at [`testbench/alarm_system_tb.v`](testbench/alarm_system_tb.v) applies the alarm-disabled state and each of the four zone-selection combinations.
+
+| Test case | Alarm | S1 | S2 | Expected LED output | Expected buzzer |
+|:---:|:---:|:---:|:---:|---|:---:|
+| TC-01 | 0 | 0 | 0 | All OFF | OFF |
+| TC-02 | 1 | 0 | 0 | `led4` ON | ON |
+| TC-03 | 1 | 0 | 1 | `led3` ON | ON |
+| TC-04 | 1 | 1 | 0 | `led2` ON | ON |
+| TC-05 | 1 | 1 | 1 | `led1` ON | OFF |
+| TC-06 | 0 | 1 | 1 | All OFF | OFF |
+
+### Simulation waveform
+
+<p align="center">
+  <img src="images/verification/simulation_waveform.webp" alt="Functional simulation waveform" width="100%">
+  <br><em>Functional simulation waveform supplied with the project material.</em>
+</p>
+
+The waveform is included as project evidence/reference. Re-run the supplied testbench to independently reproduce and confirm the simulation results.
+
+## Getting Started
+
+### Repository layout
 
 ```text
 Multi-Zone-Alarm-Selection-System/
-│
 ├── src/
 │   └── alarm_system.v
-│
 ├── testbench/
 │   └── alarm_system_tb.v
-│
 ├── docs/
-│   └── Project_Presentation.pdf
-│
+│   ├── pin_assignment.md
+│   └── pin_assignment/
 ├── images/
-│   ├── FPGA_Board.jpg
-│   └── Hardware_Setup.jpg
-│
+│   ├── architecture/
+│   ├── hardware_setup/
+│   └── verification/
 ├── README.md
 └── .gitignore
 ```
 
-## 10. Implementation Workflow
+### 1. Clone the repository
 
-The project follows the standard FPGA development process:
+```bash
+git clone https://github.com/<your-username>/Multi-Zone-Alarm-Selection-System.git
+cd Multi-Zone-Alarm-Selection-System
+```
 
-**Step 1 – RTL Design**
+### 2. Run the testbench with Icarus Verilog
 
-Develop the alarm selection logic using Verilog HDL.
+```bash
+iverilog -g2012 -o alarm_sim src/alarm_system.v testbench/alarm_system_tb.v
+vvp alarm_sim
+```
 
-**Step 2 – Testbench Development**
+### 3. Synthesize and configure the FPGA
 
-Create a Verilog testbench to verify all zone-selection combinations and alarm conditions.
+1. Open the project in the Renesas Go Configure Software Hub / ForgeFPGA environment.
+2. Select the appropriate Vicharak Shrike Lite target.
+3. Add `src/alarm_system.v` as the RTL source.
+4. Apply the verified GPIO assignments using the I/O Planner.
+5. Run synthesis and review the tool reports.
+6. Generate the FPGA programming bitstream.
+7. Program the board using the supported Shrike Lite workflow.
+8. Connect the switches, LEDs and buzzer, then check each truth-table condition.
 
-**Step 3 – RTL Synthesis**
+## Project Documents
 
-Synthesize the Verilog design using the ForgeFPGA development environment.
+Use these repository links to open the project files directly:
 
-**Step 4 – I/O Configuration**
+| Document / asset | Open |
+|---|---|
+| Main Verilog source | [alarm_system.v](src/alarm_system.v) |
+| Verilog testbench | [alarm_system_tb.v](testbench/alarm_system_tb.v) |
+| GPIO pin assignment notes | [pin_assignment.md](docs/pin_assignment.md) |
+| Gate-level logic diagram | [gate_level_logic_diagram.webp](images/architecture/gate_level_logic_diagram.webp) |
+| Functional simulation waveform | [simulation_waveform.webp](images/verification/simulation_waveform.webp) |
+| Hardware prototype – all states | [Open hardware photographs](images/hardware_setup/) |
 
-Assign the input and output signals to the appropriate FPGA GPIO pins.
+## Contributors
 
-**Step 5 – Bitstream Generation**
+**Group 10 · Section 25E1L1**
 
-Generate the FPGA configuration bitstream.
-
-**Step 6 – FPGA Programming**
-
-Program the Vicharak Shrike Lite FPGA board.
-
-**Step 7 – Hardware Verification**
-
-Connect the switches, LEDs, and buzzer, then verify the system's operation for all four zones.
-
-## 11. Verification and Testing
-
-The testbench is designed to verify the following conditions:
-
-- Alarm disabled condition.
-- Zone 1 selection.
-- Zone 2 selection.
-- Zone 3 selection.
-- Zone 4 selection.
-- Correct buzzer activation and deactivation.
-
-Expected results are defined in the zone selection table.
-
-Actual simulation and hardware test results should be added to this section after verification.
-
-## 12. Project Team
-
-**Group Number:** 10  
-**Section:** 25E1L1
-
-| Team Member | Registration Number | Responsibility |
+| Name | Registration number | Role |
 |---|---|---|
 | Rudra Prasad Jena | 25E110A46 | Project Leader |
 | Somya Subham Nayak | 25E114A70 | Team Member |
 | Abhijeet Rout | 25E118B51 | Team Member |
 | Smruti Ranjan Nayak | 25E114B05 | Team Member |
 
-### Faculty Mentors
+### Faculty mentors
 
 - Dr. Biswaranjan Swain
 - Dr. Anindita Chakraborty
 
-## 13. Applications
+## Acknowledgement
 
-- Multi-zone security monitoring systems.
-- Industrial alarm indication systems.
-- Room-wise monitoring and alert systems.
-- Digital logic and FPGA learning applications.
-- Basic zone-based safety alert prototypes.
-
-## 14. Conclusion
-
-The Multi-Zone Alarm Selection System demonstrates the practical application of combinational digital logic, demultiplexer functionality, and FPGA-based hardware design.
-
-By integrating Verilog HDL with the Vicharak Shrike Lite FPGA platform, the project provides a structured approach to zone selection, visual alarm indication, and audible alert generation.
-
-The project also provides practical experience in RTL development, simulation, synthesis, FPGA pin configuration, and hardware implementation.
+Developed as part of **CSE 2596 – FPGA Programming for IoT** at the **Institute of Technical Education and Research (ITER), Siksha 'O' Anusandhan (Deemed to be University)**.
 
 ---
 
-## Academic Information
+<div align="center">
 
-**Course:** CSE 2596 – FPGA Programming for IoT  
-**Project Title:** Multi-Zone Alarm Selection System  
-**Institution:** Institute of Technical Education and Research (ITER)  
-**University:** Siksha 'O' Anusandhan (Deemed to be University)
+**Multi-Zone Alarm Selection System**  
+*Designed and developed by Group 10 · ITER, SOA*
 
----
+[Back to top](#multi-zone-alarm-selection-system)
 
-<p align="center">
-  <strong>Developed as part of the FPGA Programming for IoT course.</strong>
-</p>
-
+</div>
