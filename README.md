@@ -172,7 +172,7 @@ The testbench at [`multizone_alarm_selection_system_tb.v`](Multi_Zone_Alarm_Sele
 | TC-02 | 1 | 0 | 0 | `led4` ON | ON |
 | TC-03 | 1 | 0 | 1 | `led3` ON | ON |
 | TC-04 | 1 | 1 | 0 | `led2` ON | ON |
-| TC-05 | 1 | 1 | 1 | `led1` ON | OFF |
+| TC-05 | 1 | 1 | 1 | `led1` ON | ON |
 | TC-06 | 0 | 1 | 1 | All OFF | OFF |
 
 ### Simulation waveform
