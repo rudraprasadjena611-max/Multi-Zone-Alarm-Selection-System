@@ -14,14 +14,14 @@ module alarm_system(
     (* iopad_external_pin *)output wire buzzer,
     (* iopad_external_pin *)output wire buzzer_en
 );
-    // 1:4 Demultiplexer (00 -> led1, 01 -> led2, 10 -> led3, 11 -> led4)
+    // 1:4 Demultiplexer 
     assign led1 = ~alarm_in & switch1 & switch2;
-    assign led2 = switch1 & ~switch2;
-    assign led3 = ~switch1 & switch2;
-    assign led4 = ~switch1 & ~switch2;
+    assign led2 = ~alarm_in & switch1 & ~switch2;
+    assign led3 = ~alarm_in & ~switch1 & switch2;
+    assign led4 = ~alarm_in & ~switch1 & ~switch2;
 
-    // Buzzer (OFF when led1 is active at 00, ON for led2, led3, or led4)
-    assign buzzer = led1|led2 | led3 | led4;
+    // Buzzer 
+    assign buzzer = led1 | led2 | led3 | led4;
 
     // Enable signals
     assign led1_en = 1'b1;
